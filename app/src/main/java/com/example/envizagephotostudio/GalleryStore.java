@@ -23,6 +23,10 @@ import java.util.Locale;
 public final class GalleryStore {
 
     private static final String ASSET_DIR = "gallery";
+    /** Demo photos copied into the editable gallery once, on first launch. */
+    private static final String DEMO_ASSET_DIR = "gallery_demo";
+    private static final String PREFS = "gallery";
+    private static final String KEY_DEMO_SEEDED = "demo_seeded";
     private static final String[] IMAGE_EXT = {".jpg", ".jpeg", ".png", ".webp"};
 
     public static final class Photo {
@@ -88,6 +92,47 @@ public final class GalleryStore {
             // No bundled photos
         }
         return photos;
+    }
+
+    /**
+     * On first launch, copies the bundled demo photos into the editable gallery so the
+     * admin can delete them later. Does disk I/O: call off the main thread.
+     */
+    public static synchronized void seedDemoPhotosIfNeeded(Context context) {
+        android.content.SharedPreferences prefs =
+                context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        if (prefs.getBoolean(KEY_DEMO_SEEDED, false)) return;
+
+        File dir = localDir(context);
+        try {
+            String[] names = context.getAssets().list(DEMO_ASSET_DIR);
+            if (names != null) {
+                Arrays.sort(names);
+                long newest = System.currentTimeMillis();
+                for (int i = 0; i < names.length; i++) {
+                    if (!isImage(names[i])) continue;
+                    File out = new File(dir, names[i]);
+                    InputStream in = null;
+                    OutputStream os = null;
+                    try {
+                        in = context.getAssets().open(DEMO_ASSET_DIR + "/" + names[i]);
+                        os = new FileOutputStream(out);
+                        byte[] buf = new byte[16 * 1024];
+                        int n;
+                        while ((n = in.read(buf)) > 0) os.write(buf, 0, n);
+                    } finally {
+                        closeQuietly(in);
+                        closeQuietly(os);
+                    }
+                    // Gallery shows newest first: keep the demo set in file-name order
+                    //noinspection ResultOfMethodCallIgnored
+                    out.setLastModified(newest - i * 1000L);
+                }
+            }
+        } catch (IOException ignored) {
+            // Partial copy is fine; we won't retry and duplicate photos.
+        }
+        prefs.edit().putBoolean(KEY_DEMO_SEEDED, true).apply();
     }
 
     /**

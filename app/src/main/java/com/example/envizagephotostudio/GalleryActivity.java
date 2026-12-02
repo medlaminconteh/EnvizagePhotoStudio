@@ -92,7 +92,22 @@ public class GalleryActivity extends AppCompatActivity {
         adapter = new PhotoAdapter();
         grid.setAdapter(adapter);
 
-        reload();
+        // First launch: copy the demo photos in (off the main thread), then show the grid
+        progress.setVisibility(View.VISIBLE);
+        io.execute(new Runnable() {
+            @Override
+            public void run() {
+                GalleryStore.seedDemoPhotosIfNeeded(getApplicationContext());
+                main.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (isFinishing()) return;
+                        progress.setVisibility(View.GONE);
+                        reload();
+                    }
+                });
+            }
+        });
     }
 
     @Override

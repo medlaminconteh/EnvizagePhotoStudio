@@ -12,3 +12,7 @@
 /captures
 .externalNativeBuild
 .cxx
+
+# Local backups made during the redesign
+*.orig
+*.bak2
