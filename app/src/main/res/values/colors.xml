@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="colorPrimary">#6200EE</color>
+    <color name="colorPrimaryDark">#3700B3</color>
+    <color name="colorAccent">#6B3FA0</color>
+    <color name="homeBackground">#F6F2FA</color>
+    <color name="cardTitle">#1F1A24</color>
+    <color name="cardSubtitle">#7A7080</color>
+    <color name="headerSubtitle">#D9CBE6</color>
+    <color name="brandPurple">#6B3FA0</color>
+    <color name="paidGreen">#1E7A3C</color>
+    <color name="dueOrange">#B25E09</color>
+</resources>
